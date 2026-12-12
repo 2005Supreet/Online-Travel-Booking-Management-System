@@ -1,0 +1,182 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Consignment Management</h2>
+        <p class="text-muted mb-0">Monitor and update status of all parcel shipments</p>
+    </div>
+    <div class="d-flex gap-2">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" id="parcelSearch" class="form-control border-start-0" placeholder="Search LR Number or Phone...">
+        </div>
+        <button class="btn btn-primary px-4 shadow-sm" onclick="window.location.reload()"><i class="bi bi-arrow-clockwise me-2"></i>Refresh</button>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 12px;">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="parcelTable">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th class="px-4 py-3">LR No & Date</th>
+                        <th class="py-3">Sender & Receiver</th>
+                        <th class="py-3">Route Details</th>
+                        <th class="py-3">Service & Info</th>
+                        <th class="py-3">Price & Payment</th>
+                        <th class="py-3" style="width: 250px;">Status Update</th>
+                        <th class="text-end px-4 py-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white">
+                    {% for parcel in parcels %}
+                    <tr class="parcel-row">
+                        <td class="px-4">
+                            <div class="fw-bold text-primary">{{ parcel.tracking_id }}</div>
+                            <div class="small text-muted">{{ parcel.created_at.strftime('%d %b, %Y') }}</div>
+                            <div class="smaller text-muted" style="font-size: 0.75rem;">{{ parcel.created_at.strftime('%I:%M %p') }}</div>
+                        </td>
+                        <td>
+                            <div class="mb-2">
+                                <span class="badge bg-light text-primary border me-1">FROM</span>
+                                <span class="fw-bold">{{ parcel.sender_name }}</span>
+                                <div class="small text-muted ms-4">{{ parcel.sender_phone }}</div>
+                            </div>
+                            <div>
+                                <span class="badge bg-light text-success border me-1">TO</span>
+                                <span class="fw-bold">{{ parcel.receiver_name }}</span>
+                                <div class="small text-muted ms-4">{{ parcel.receiver_phone }}</div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small mb-1" title="{{ parcel.pickup_address }}">
+                                <i class="bi bi-geo-alt-fill text-primary me-1"></i> {{ parcel.pickup_address }}
+                            </div>
+                            <div class="small" title="{{ parcel.delivery_address }}">
+                                <i class="bi bi-flag-fill text-success me-1"></i> {{ parcel.delivery_address }}
+                            </div>
+                            {% if parcel.route %}
+                                <div class="smaller text-muted mt-1" style="font-size: 0.75rem;"><i class="bi bi-calendar3 me-1"></i>{{ parcel.route.date }} ({{ parcel.route.time }})</div>
+                                <div class="smaller text-muted" style="font-size: 0.75rem;"><i class="bi bi-truck me-1"></i>{{ parcel.route.bus.name }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="badge bg-info text-white mb-1">{{ parcel.service_type }}</div>
+                            <div class="small fw-bold">{{ parcel.parcel_weight }}</div>
+                            <div class="small text-muted">{{ parcel.parcel_description }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">₹{{ "%.2f"|format(parcel.total_price) }}</div>
+                            {% if parcel.payment_status == 'Paid' %}
+                                <span class="badge bg-success-soft text-success smaller"><i class="bi bi-check-circle-fill me-1"></i>PAID</span>
+                                <div class="smaller text-muted mt-1">{{ parcel.payment_method }}</div>
+                            {% else %}
+                                <span class="badge bg-danger-soft text-danger smaller"><i class="bi bi-exclamation-circle-fill me-1"></i>UNPAID</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{{ url_for('update_parcel_status', id=parcel.id) }}" method="POST">
+                                <div class="mb-1">
+                                    <select name="status" class="form-select form-select-sm fw-bold border-primary" onchange="toggleMessage(this)">
+                                        <option value="Pending" {% if parcel.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="In Transit" {% if parcel.status == 'In Transit' %}selected{% endif %}>In Transit</option>
+                                        <option value="Reached Hub" {% if parcel.status == 'Reached Hub' %}selected{% endif %}>Reached Hub</option>
+                                        <option value="Out for Delivery" {% if parcel.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                                        <option value="Delivered" {% if parcel.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                                        <option value="Cancelled" {% if parcel.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                </div>
+                                <div class="input-group input-group-sm">
+                                    <input type="text" name="message" class="form-control" placeholder="Update message..." required>
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i></button>
+                                </div>
+                            </form>
+                        </td>
+                        <td class="text-end px-4">
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-sm btn-outline-secondary no-shake" data-bs-toggle="modal" data-bs-target="#historyModal{{ parcel.id }}">
+                                    <i class="bi bi-clock-history"></i>
+                                </button>
+                                <a href="{{ url_for('delete_parcel', id=parcel.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this record forever?')">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-search display-4 d-block mb-3 opacity-25"></i>
+                            No parcel consignments found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for parcel in parcels %}
+<!-- History Modal -->
+<div class="modal fade" id="historyModal{{ parcel.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-start">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">History: {{ parcel.tracking_id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="timeline-small">
+                    {% for step in parcel.history|reverse %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3 text-center" style="width: 50px;">
+                            <div class="fw-bold small">{{ step.timestamp[:10] }}</div>
+                            <div class="smaller text-muted">{{ step.timestamp[11:16] }}</div>
+                        </div>
+                        <div class="border-start ps-3 pb-2">
+                            <div class="fw-bold text-primary">{{ step.status }}</div>
+                            <div class="small">{{ step.message }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+    document.getElementById('parcelSearch').addEventListener('keyup', function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelectorAll('.parcel-row');
+        
+        rows.forEach(row => {
+            let text = row.innerText.toUpperCase();
+            row.style.display = text.indexOf(filter) > -1 ? "" : "none";
+        });
+    });
+
+    function toggleMessage(select) {
+        let input = select.closest('form').querySelector('input[name="message"]');
+        let status = select.value;
+        if (status === "In Transit") input.value = "Parcel is on the way to destination.";
+        else if (status === "Reached Hub") input.value = "Parcel arrived at the regional hub.";
+        else if (status === "Out for Delivery") input.value = "Delivery associate is on the way to your address.";
+        else if (status === "Delivered") input.value = "Parcel delivered successfully.";
+        else input.value = "";
+    }
+</script>
+
+<style>
+    .smaller { font-size: 0.7rem; }
+    .table-hover tbody tr:hover { background-color: rgba(0, 51, 153, 0.02); }
+    .badge { font-weight: 600; letter-spacing: 0.5px; }
+    .timeline-small .border-start { border-width: 2px !important; border-color: #dee2e6 !important; }
+</style>
+{% endblock %}
+

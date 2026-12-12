@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-background">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card auth-glass-card border-top border-danger border-4 rounded-4">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-3 text-danger display-4"><i class="bi bi-person-badge-fill"></i></div>
+                        <h2 class="text-center fw-bold text-danger mb-1">Admin Registration</h2>
+                        <p class="text-center text-muted mb-4 small">Create a new administrator account</p>
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Choose Admin Username</label>
+                                <input type="text" name="username" class="form-control form-control-lg bg-light border-0" required placeholder="Enter admin username">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Admin Email Address</label>
+                                <input type="email" name="email" class="form-control form-control-lg bg-light border-0" required placeholder="Enter admin email">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Admin Phone Number</label>
+                                <input type="tel" name="phone" class="form-control form-control-lg bg-light border-0" required placeholder="Enter phone number">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted">Create Password</label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="password" class="form-control form-control-lg bg-light border-0" required placeholder="Create a strong password">
+                                    <button class="btn btn-light border-0" type="button" onclick="togglePassword('password', this)">
+                                        <i class="bi bi-eye text-danger"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text text-danger-emphasis small mt-1">
+                                    <i class="bi bi-shield-check me-1"></i> Security: At least 1 capital and 1 symbol required.
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted d-block small text-uppercase fw-bold">Security Verification</label>
+                                <div class="bg-dark text-white p-2 rounded mb-2 text-center fw-bold fs-4" style="letter-spacing: 5px; font-family: 'Courier New', Courier, monospace; user-select: none; background: linear-gradient(45deg, #1a1a1a, #333);">
+                                    {{ captcha_text }}
+                                </div>
+                                <input type="text" name="captcha" class="form-control form-control-lg bg-light border-0" required placeholder="Enter characters above">
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 rounded fw-bold">Register Admin</button>
+                        </form>
+                        <div class="text-center mt-4">
+                            <p class="text-muted small">Already have an admin account? <a href="{{ url_for('admin_login') }}" class="text-decoration-none fw-bold text-danger">Login here</a></p>
+                            <hr>
+                            <p class="text-muted small">Want to register as a user? <a href="{{ url_for('signup') }}" class="text-decoration-none fw-bold">User Registration</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

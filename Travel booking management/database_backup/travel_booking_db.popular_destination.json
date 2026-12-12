@@ -1,0 +1,10 @@
+[{
+  "_id": {
+    "$oid": "69ee3020cbc18e2e189bdf85"
+  },
+  "name": "CHAR DHAM YATRA",
+  "places": "Yamunotri, Gangotri, Kedarnath,  Badrinath.",
+  "speciality": "Embark on the sacred Char Dham Yatra—a divine journey through the majestic Himalayas that purifies the soul, brings inner peace, and leads you closer to salvation.",
+  "package_price": 200000,
+  "image_url": "/static/uploads/fa1474d3_char-dham-blog-banner-scaled.webp"
+}]

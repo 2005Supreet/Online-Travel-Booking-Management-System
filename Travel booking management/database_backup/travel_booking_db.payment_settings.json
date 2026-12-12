@@ -1,0 +1,10 @@
+[{
+  "_id": {
+    "$oid": "69ede7a66139d247aee8a152"
+  },
+  "upi_id": "6362539325@nyes",
+  "qr_code_image": "uploads/QRCODE.jpg",
+  "account_number": "6362539325",
+  "bank_name": "AIRTEL PAYMENTS BANK",
+  "ifsc_code": "AIRP0000001"
+}]

@@ -1,0 +1,214 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Manage Popular Destinations</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDestinationModal">
+        <i class="bi bi-plus-circle me-1"></i> Add Destination
+    </button>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Speciality</th>
+                        <th>Places Included</th>
+                        <th>Package Price</th>
+                        <th>Linked Bus</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dest in destinations %}
+                    <tr>
+                        <td>
+                            <img src="{{ dest.image_url }}" alt="{{ dest.name }}" class="rounded shadow-sm" style="width: 80px; height: 50px; object-fit: cover;">
+                        </td>
+                        <td class="fw-bold">{{ dest.name }}</td>
+                        <td>{{ dest.speciality }}</td>
+                        <td><small class="text-muted">{{ dest.places }}</small></td>
+                        <td class="fw-bold text-success">₹{{ dest.package_price }}</td>
+                        <td>
+                            {% if dest.linked_bus %}
+                                <span class="badge bg-info text-dark">{{ dest.linked_bus.name }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('manage_routes', destination=dest.name) }}" class="btn btn-sm btn-outline-success" title="Schedule Route">
+                                <i class="bi bi-calendar-plus"></i>
+                            </a>
+                            <button class="btn btn-sm btn-outline-primary no-shake" data-bs-toggle="modal" data-bs-target="#editDestinationModal{{ dest.id }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <a href="{{ url_for('delete_destination', id=dest.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this destination?')">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="bi bi-map display-4 d-block mb-2 text-secondary"></i>
+                            No popular destinations added yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% for dest in destinations %}
+<!-- Edit Destination Modal -->
+<div class="modal fade" id="editDestinationModal{{ dest.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('edit_destination', id=dest.id) }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Destination</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Destination Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ dest.name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Speciality</label>
+                        <input type="text" name="speciality" class="form-control" value="{{ dest.speciality }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Places Included</label>
+                        <textarea name="places" class="form-control" rows="2" required>{{ dest.places }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Package Price (₹)</label>
+                        <input type="number" name="package_price" class="form-control" step="0.01" value="{{ dest.package_price }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link to Bus (Optional)</label>
+                        <select name="bus_id" class="form-select">
+                            <option value="">-- No Bus Linked --</option>
+                            {% for bus in buses %}
+                                <option value="{{ bus.id }}" {% if dest.linked_bus and dest.linked_bus.id == bus.id %}selected{% endif %}>
+                                    {{ bus.name }} ({{ bus.type }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Link a bus operator to this destination.</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Duration</label>
+                            <input type="text" name="duration" class="form-control" value="{{ dest.duration }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Inclusions</label>
+                            <input type="text" name="inclusions" class="form-control" value="{{ dest.inclusions }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Detailed Description</label>
+                        <textarea name="description" class="form-control" rows="3">{{ dest.description }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload New Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <div class="form-text">Leave blank to keep the current image.</div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <a href="{{ url_for('manage_routes', destination=dest.name) }}" class="btn btn-outline-success btn-sm">
+                        <i class="bi bi-calendar-plus"></i> Schedule Route
+                    </a>
+                    <div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Add Destination Modal -->
+<div class="modal fade" id="addDestinationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('manage_destinations') }}" method="POST" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Popular Destination</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Destination Name</label>
+                        <input type="text" name="name" class="form-control" placeholder="e.g., Mantralaya Spiritual Tour" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Speciality/Theme</label>
+                        <input type="text" name="speciality" class="form-control" placeholder="e.g., Divine Spiritual Journey" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Places Included</label>
+                        <textarea name="places" class="form-control" rows="2" placeholder="e.g., Mantralaya Temple, Panchamukhi Anjaneya, Bichali" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Package Price (₹)</label>
+                        <input type="number" name="package_price" class="form-control" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Link to Bus (Optional)</label>
+                        <select name="bus_id" class="form-select">
+                            <option value="">-- No Bus Linked --</option>
+                            {% for bus in buses %}
+                                <option value="{{ bus.id }}">
+                                    {{ bus.name }} ({{ bus.type }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Trip Duration</label>
+                            <input type="text" name="duration" class="form-control" placeholder="e.g., 2 Days / 1 Night" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Key Inclusions</label>
+                            <input type="text" name="inclusions" class="form-control" placeholder="e.g., AC Bus, Breakfast, Guide">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Detailed Description</label>
+                        <textarea name="description" class="form-control" rows="3" placeholder="Describe the trip experience..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Upload Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*" required>
+                        <div class="form-text">Upload a high-quality image for this destination.</div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between">
+                    <button type="submit" name="action" value="add_and_route" class="btn btn-outline-primary">
+                        <i class="bi bi-calendar-plus"></i> Add & Schedule Route
+                    </button>
+                    <div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Add Destination</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

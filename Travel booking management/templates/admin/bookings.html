@@ -1,0 +1,84 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">All Bookings</h2>
+    <div>
+        <select id="statusFilter" class="form-select border-0 shadow-sm" onchange="filterBookings()">
+            <option value="All">All Transactions</option>
+            <option value="Confirmed">Successful</option>
+            <option value="Failed">Failed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Pending">Pending</option>
+        </select>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3">Booking / TXN ID</th>
+                        <th class="py-3">Route details</th>
+                        <th class="py-3">Seats</th>
+                        <th class="py-3">Total Amount</th>
+                        <th class="py-3">Method</th>
+                        <th class="py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr class="booking-row" data-status="{{ booking.status }}">
+                        <td class="px-4 text-muted">
+                            <div class="fw-bold">#BK{{ booking.id }}</div>
+                            <small class="text-secondary"><i class="bi bi-receipt me-1"></i>{{ booking.transaction_id or 'N/A' }}</small>
+                        </td>
+                        <td>
+                            <div class="fw-bold">{{ booking.boarding_point if booking.boarding_point else booking.route.source }} <i class="bi bi-arrow-right mx-1"></i> {{ booking.route.destination }}</div>
+                            <small class="text-muted">{{ booking.route.date }} at {{ booking.route.time }} ({{ booking.route.bus.name }})</small>
+                        </td>
+                        <td class="fw-bold">{{ booking.seats }}</td>
+                        <td class="fw-bold text-danger">₹{{ booking.total_price }}</td>
+                        <td class="text-muted">{{ booking.payment_method or 'N/A' }}</td>
+                        <td>
+                            {% if booking.status == 'Confirmed' %}
+                                <span class="badge bg-success">{{ booking.status }}</span>
+                            {% elif booking.status == 'Failed' %}
+                                <span class="badge bg-danger">{{ booking.status }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ booking.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No bookings found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterBookings() {
+    const filterValue = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.booking-row');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        if (filterValue === 'All' || row.getAttribute('data-status') === filterValue) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+    
+    // Handle empty state manually if needed, but the original rows loop covers mostly.
+}
+</script>
+{% endblock %}

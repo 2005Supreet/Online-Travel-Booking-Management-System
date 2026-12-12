@@ -1,0 +1,48 @@
+[{
+  "_id": {
+    "$oid": "69edb8b71216eb4c34c1160b"
+  },
+  "bus": {
+    "$oid": "69edb7a31216eb4c34c1160a"
+  },
+  "source": "GOKAK",
+  "destination": "BENGALURU",
+  "sub_stations": "YARAGATTI:920, SAVADATTI:900, DHARWAD:850, HUBBALI:820, DAVANAGERE:600, CHITRADURG:400, TUMAKURU:250",
+  "date": "2026-04-27",
+  "time": "06:32",
+  "destination_time": "14:30",
+  "duration": "10",
+  "price": 945
+},
+{
+  "_id": {
+    "$oid": "69edd6dfcba6c0aad0628112"
+  },
+  "bus": {
+    "$oid": "69edd5f9cba6c0aad0628111"
+  },
+  "source": "Athani",
+  "destination": "Mysuru",
+  "sub_stations": "Mudalagi:850, Sanganakeri:820, gokak:805, belagavi:700, hubballi:600, udupi:450, kodagu:300",
+  "date": "2026-04-27",
+  "time": "06:00",
+  "destination_time": "18:00",
+  "duration": "12",
+  "price": 900
+},
+{
+  "_id": {
+    "$oid": "69edf46856af672f58dbc4d6"
+  },
+  "bus": {
+    "$oid": "69edb7a31216eb4c34c1160a"
+  },
+  "source": "gokak",
+  "destination": "sanganakeri",
+  "sub_stations": "",
+  "date": "2026-04-27",
+  "time": "09:00",
+  "destination_time": "09:30",
+  "duration": "30m",
+  "price": 12
+}]

@@ -1,0 +1,84 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-4">Dashboard Overview</h2>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <a href="{{ url_for('manage_buses') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm bg-primary text-white h-100 p-2 pulse-hover">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-bold mb-1 small">Total Buses</h6>
+                        <h3 class="fw-bold mb-0">{{ buses_count }}</h3>
+                    </div>
+                    <div class="display-5 opacity-50"><i class="bi bi-bus-front"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-3">
+        <a href="{{ url_for('manage_routes') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm bg-success text-white h-100 p-2 pulse-hover">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-bold mb-1 small">Total Routes</h6>
+                        <h3 class="fw-bold mb-0">{{ routes_count }}</h3>
+                    </div>
+                    <div class="display-5 opacity-50"><i class="bi bi-map"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-3">
+        <a href="{{ url_for('view_all_bookings') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm bg-warning text-dark h-100 p-2 pulse-hover">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-dark-50 text-uppercase fw-bold mb-1 small">Total Bookings</h6>
+                        <h3 class="fw-bold mb-0">{{ bookings_count }}</h3>
+                    </div>
+                    <div class="display-5 opacity-50"><i class="bi bi-ticket-perforated"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-3">
+        <a href="{{ url_for('view_all_bookings') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm bg-danger text-white h-100 p-2 pulse-hover">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-white-50 text-uppercase fw-bold mb-1 small">Total Revenue</h6>
+                        <h3 class="fw-bold mb-0">₹{{ "{:,.2f}".format(total_revenue) }}</h3>
+                    </div>
+                    <div class="display-5 opacity-50"><i class="bi bi-currency-rupee"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-3">
+        <a href="{{ url_for('manage_parcels') }}" class="text-decoration-none">
+            <div class="card border-0 shadow-sm bg-info text-dark h-100 p-2 pulse-hover">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="text-dark-50 text-uppercase fw-bold mb-1 small">Parcels/Couriers</h6>
+                        <h3 class="fw-bold mb-0">{{ parcels_count }}</h3>
+                    </div>
+                    <div class="display-5 opacity-50"><i class="bi bi-box-seam"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h4 class="fw-bold mb-3">Welcome to the Admin Portal</h4>
+        <p class="text-muted">Use the sidebar to manage your fleet of buses, schedule routes, and monitor customer bookings.</p>
+    </div>
+</div>
+{% endblock %}

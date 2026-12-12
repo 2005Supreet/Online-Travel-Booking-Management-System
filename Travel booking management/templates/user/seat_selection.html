@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set is_sleeper = 'Sleeper' in route.bus.type %}
+
+<div class="container mt-5">
+    <div class="row">
+        <!-- Seat Layout -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold mb-4">Select Seats - {{ route.bus.name }} 
+                    <span class="badge bg-light text-secondary border fs-6 ms-2 text-uppercase">{{ route.bus.vehicle_number }}</span>
+                    <span class="badge bg-primary fs-6 ms-2">{{ route.bus.type }}</span>
+                </h4>
+
+                {% if is_sleeper %}
+                <!-- Deck Navigation -->
+                <div class="deck-nav">
+                    <button class="deck-btn active" onclick="switchDeck('lower')">Lower Deck</button>
+                    <button class="deck-btn" onclick="switchDeck('upper')">Upper Deck</button>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-center mb-4 gap-4">
+                    <div class="d-flex align-items-center">
+                        <div class="seat-legend available me-2"></div> Available
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="seat-legend selected me-2"></div> Selected
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <div class="seat-legend booked me-2"></div> Booked
+                    </div>
+                </div>
+
+                <div class="bus-layout-container">
+                    <div class="bus-layout mx-auto">
+                        <!-- Bus Front / Steering -->
+                        <div class="bus-front">
+                            <div class="bus-steering">
+                                <i class="bi bi-steering-wheel"></i>
+                            </div>
+                            <div class="bus-entrance">Entrance</div>
+                        </div>
+
+                        <!-- Lower Deck / Seater Layout -->
+                        <div id="lower-deck" class="deck-content active">
+                            {% if is_sleeper %}
+                                {% set seats_per_deck = (route.bus.total_seats / 2) | int %}
+                                {% for row in range(1, (seats_per_deck / 3) | int + 1) %}
+                                <div class="seat-row justify-content-center gap-3">
+                                    <!-- Single Side -->
+                                    <div class="seat-group">
+                                        {% set s_id = 'L' ~ (row * 3 - 2) %}
+                                        <div class="seat sleeper {% if s_id in booked_seats %}booked{% else %}available{% endif %}" 
+                                             data-seat="{{ s_id }}" {% if s_id not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                            {{ s_id }}
+                                        </div>
+                                    </div>
+                                    <div style="width: 40px;"></div> <!-- Aisle -->
+                                    <!-- Double Side -->
+                                    <div class="seat-group gap-2">
+                                        {% for i in range(1, 3) %}
+                                            {% set s_id = 'L' ~ (row * 3 - 2 + i) %}
+                                            <div class="seat sleeper {% if s_id in booked_seats %}booked{% else %}available{% endif %}" 
+                                                 data-seat="{{ s_id }}" {% if s_id not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                                {{ s_id }}
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <!-- Standard Seater 2+2 -->
+                                {% for row in range(1, route.bus.total_seats + 1) | batch(4) %}
+                                <div class="seat-row">
+                                    <div class="seat-group">
+                                        {% for i in row[:2] %}
+                                        <div class="seat {% if i|string in booked_seats %}booked{% else %}available{% endif %}" 
+                                             data-seat="{{ i }}" {% if i|string not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                            {{ i }}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="seat-group">
+                                        {% for i in row[2:] %}
+                                        <div class="seat {% if i|string in booked_seats %}booked{% else %}available{% endif %}" 
+                                             data-seat="{{ i }}" {% if i|string not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                            {{ i }}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        {% if is_sleeper %}
+                        <!-- Upper Deck -->
+                        <div id="upper-deck" class="deck-content">
+                            {% set seats_per_deck = (route.bus.total_seats / 2) | int %}
+                            {% for row in range(1, (seats_per_deck / 3) | int + 1) %}
+                            <div class="seat-row justify-content-center gap-3">
+                                <div class="seat-group">
+                                    {% set s_id = 'U' ~ (row * 3 - 2) %}
+                                    <div class="seat sleeper {% if s_id in booked_seats %}booked{% else %}available{% endif %}" 
+                                         data-seat="{{ s_id }}" {% if s_id not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                        {{ s_id }}
+                                    </div>
+                                </div>
+                                <div style="width: 40px;"></div> <!-- Aisle -->
+                                <div class="seat-group gap-2">
+                                    {% for i in range(1, 3) %}
+                                        {% set s_id = 'U' ~ (row * 3 - 2 + i) %}
+                                        <div class="seat sleeper {% if s_id in booked_seats %}booked{% else %}available{% endif %}" 
+                                             data-seat="{{ s_id }}" {% if s_id not in booked_seats %}onclick="toggleSeat(this)"{% endif %}>
+                                            {{ s_id }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Summary -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 20px;">
+                <h4 class="fw-bold mb-4">Booking Summary</h4>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Route</span>
+                    <span class="fw-bold" id="display-route">{{ route.source }} to {{ route.destination }}</span>
+                </div>
+                <div class="mb-3 mt-3">
+                    <label class="text-muted mb-1 d-block">Boarding Point</label>
+                    <select class="form-select form-select-sm" id="boarding-point-select"
+                        onchange="onBoardingPointChange()">
+                        <option value="{{ route.source }}" data-price="{{ route.price }}" {% if
+                            initial_boarding_point==route.source %}selected{% endif %}>{{ route.source }} ({{ route.time }})</option>
+                        
+                        {% if route.boarding_points %}
+                            {% for pt in route.boarding_points.split(',') %}
+                                {% if pt.strip() %}
+                                <option value="{{ pt.strip() }}" data-price="{{ route.price }}" {% if initial_boarding_point==pt.strip() %}selected{% endif %}>{{ pt.strip() }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        {% for station in route.parsed_sub_stations %}
+                        <option value="{{ station.name }}" data-price="{{ station.price }}" {% if
+                            initial_boarding_point==station.name %}selected{% endif %}>{{ station.name }} ({{ station.time }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="text-muted mb-1 d-block">Dropping Point</label>
+                    <select class="form-select form-select-sm" id="dropping-point-select" onchange="onDroppingPointChange()">
+                        <option value="{{ route.destination }}" {% if dropping_point==route.destination %}selected{% endif %}>{{ route.destination }} ({{ route.destination_time }})</option>
+                        
+                        {% if route.dropping_points %}
+                            {% for pt in route.dropping_points.split(',') %}
+                                {% if pt.strip() %}
+                                <option value="{{ pt.strip() }}" {% if dropping_point==pt.strip() %}selected{% endif %}>{{ pt.strip() }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Date</span>
+                    <span class="fw-bold">{{ route.date }} ({{ route.time }}{% if route.destination_time %} - {{
+                        route.destination_time }}{% endif %})</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Duration</span>
+                    <span class="fw-bold text-primary"><i class="bi bi-clock me-1"></i>{{ route.duration }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Fare per seat</span>
+                    <span class="fw-bold text-success" id="display-fare">₹{{ route.price }}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Seats Selected</span>
+                    <span class="fw-bold text-primary" id="selected-seats-display">None</span>
+                </div>
+                <div class="d-flex justify-content-between mb-4 fs-5">
+                    <span class="text-muted">Total Amount</span>
+                    <span class="fw-bold text-danger" id="total-amount-display">₹0</span>
+                </div>
+
+                <form action="{{ url_for('payment', route_id=route.id) }}" method="POST" id="checkout-form">
+                    <input type="hidden" name="selected_seats" id="selected-seats-input">
+                    <input type="hidden" name="boarding_point" id="boarding-point-input" value="{{ route.source }}">
+                    <input type="hidden" name="dropping_point" id="dropping-point-input" value="{{ dropping_point }}">
+                    <button type="submit" class="btn btn-primary w-100 btn-lg rounded-pill fw-bold no-shake" id="checkout-btn"
+                        disabled>Proceed to Pay</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSeats = [];
+
+    document.addEventListener('DOMContentLoaded', function () {
+        onBoardingPointChange();
+    });
+
+    function switchDeck(deck) {
+        document.querySelectorAll('.deck-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.deck-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(deck + '-deck').classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function toggleSeat(seatElement) {
+        if (seatElement.classList.contains('booked')) return;
+
+        const seatLabel = seatElement.getAttribute('data-seat');
+
+        if (seatElement.classList.contains('selected')) {
+            seatElement.classList.remove('selected');
+            selectedSeats = selectedSeats.filter(s => s !== seatLabel);
+        } else {
+            // Limit to 6 seats per booking for realism
+            if (selectedSeats.length >= 6) {
+                alert('You can select a maximum of 6 seats.');
+                return;
+            }
+            seatElement.classList.add('selected');
+            selectedSeats.push(seatLabel);
+        }
+
+        updateSummary();
+    }
+
+    function onBoardingPointChange() {
+        const bpSelect = document.getElementById('boarding-point-select');
+        const selectedOption = bpSelect.options[bpSelect.selectedIndex];
+
+        // Update route text
+        const dest = document.getElementById('dropping-point-select').value;
+        document.getElementById('display-route').innerText = selectedOption.value + " to " + dest;
+
+        // Update fare text
+        const pricePerSeat = parseFloat(selectedOption.getAttribute('data-price'));
+        const fareDisplay = document.getElementById('display-fare');
+        if (fareDisplay) {
+            fareDisplay.innerText = '₹' + pricePerSeat;
+        }
+
+        // Update hidden input
+        document.getElementById('boarding-point-input').value = selectedOption.value;
+
+        // Recalculate summary
+        updateSummary();
+    }
+
+    function onDroppingPointChange() {
+        const dpSelect = document.getElementById('dropping-point-select');
+        const selectedOption = dpSelect.options[dpSelect.selectedIndex];
+        
+        // Update display route
+        const source = document.getElementById('boarding-point-select').value;
+        document.getElementById('display-route').innerText = source + " to " + selectedOption.value;
+        
+        // Update hidden input
+        document.getElementById('dropping-point-input').value = selectedOption.value;
+    }
+
+    function updateSummary() {
+        const bpSelect = document.getElementById('boarding-point-select');
+        const selectedOption = bpSelect.options[bpSelect.selectedIndex];
+        const pricePerSeat = parseFloat(selectedOption.getAttribute('data-price'));
+
+        const display = document.getElementById('selected-seats-display');
+        const input = document.getElementById('selected-seats-input');
+        const amountDisplay = document.getElementById('total-amount-display');
+        const btn = document.getElementById('checkout-btn');
+
+        if (selectedSeats.length > 0) {
+            const seatsStr = selectedSeats.join(', ');
+            display.innerText = seatsStr;
+            input.value = seatsStr;
+            amountDisplay.innerText = '₹' + (selectedSeats.length * pricePerSeat);
+            btn.disabled = false;
+        } else {
+            display.innerText = 'None';
+            input.value = '';
+            amountDisplay.innerText = '₹0';
+            btn.disabled = true;
+        }
+    }
+</script>
+{% endblock %}

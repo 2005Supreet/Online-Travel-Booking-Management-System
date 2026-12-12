@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg overflow-hidden" style="border-radius: 20px;">
+                <div class="card-header bg-primary text-white p-4 text-center" style="background: linear-gradient(135deg, #003399 0%, #002266 100%);">
+                    <h3 class="fw-bold mb-0">Track Your Shipment</h3>
+                    <p class="mb-0 opacity-75">Enter your LR / Tracking Number to see live status</p>
+                </div>
+                <div class="card-body p-5">
+                    <form action="{{ url_for('track_parcel') }}" method="POST" class="mb-5">
+                        <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden">
+                            <input type="text" name="tracking_id" class="form-control border-0 ps-4" placeholder="Enter Tracking ID (e.g. DBS12345678)" value="{{ tracking_id or '' }}" required>
+                            <button class="btn btn-warning px-5 fw-bold" type="submit">TRACK NOW</button>
+                        </div>
+                    </form>
+
+                    {% if parcel %}
+                    <div class="results-section animate__animated animate__fadeIn">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-0 text-primary">{{ parcel.tracking_id }}</h4>
+                                <small class="text-muted">Booked on {{ parcel.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-{% if parcel.status == 'Delivered' %}success{% elif parcel.status == 'Cancelled' %}danger{% else %}warning text-dark{% endif %} px-3 py-2 fs-6 rounded-pill">
+                                    {{ parcel.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6 mb-3">
+                                <div class="p-3 bg-light rounded-3 h-100">
+                                    <h6 class="fw-bold text-uppercase small text-muted mb-2">Sender Information</h6>
+                                    <div class="fw-bold">{{ parcel.sender_name }}</div>
+                                    <div class="small">{{ parcel.sender_phone }}</div>
+                                    <div class="small mt-1 text-muted">{{ parcel.pickup_address }}</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="p-3 bg-light rounded-3 h-100 border-start border-4 border-warning">
+                                    <h6 class="fw-bold text-uppercase small text-muted mb-2">Receiver Information</h6>
+                                    <div class="fw-bold">{{ parcel.receiver_name }}</div>
+                                    <div class="small">{{ parcel.receiver_phone }}</div>
+                                    <div class="small mt-1 text-muted">{{ parcel.delivery_address }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="tracking-timeline mt-5">
+                            <h5 class="fw-bold mb-4"><i class="bi bi-clock-history me-2"></i>Shipment History</h5>
+                            <div class="position-relative ps-4">
+                                {% for step in parcel.history|reverse %}
+                                <div class="timeline-item mb-4 position-relative">
+                                    <div class="timeline-dot position-absolute start-0 translate-middle-x rounded-circle bg-{% if loop.first %}primary{% else %}secondary{% endif %}" style="width: 15px; height: 15px; left: -24px; top: 10px; z-index: 2;"></div>
+                                    {% if not loop.last %}
+                                    <div class="timeline-line position-absolute start-0 bg-light" style="width: 2px; height: 100%; left: -24px; top: 20px; z-index: 1;"></div>
+                                    {% endif %}
+                                    <div class="ms-2">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h6 class="fw-bold mb-0 {% if loop.first %}text-primary{% endif %}">{{ step.status }}</h6>
+                                            <small class="text-muted">{{ step.timestamp }}</small>
+                                        </div>
+                                        <p class="text-muted small mb-0">{{ step.message }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% elif tracking_id %}
+                    <div class="text-center py-5 animate__animated animate__shakeX">
+                        <i class="bi bi-exclamation-triangle text-danger display-1 mb-3"></i>
+                        <h4 class="fw-bold">No Records Found</h4>
+                        <p class="text-muted">We couldn't find any shipment matching <strong>{{ tracking_id }}</strong>. Please check the number and try again.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-light p-4 text-center border-0">
+                    <p class="small text-muted mb-0">Need help? Contact our support at 1800-DBS-HELP or email support@dbs-logistics.com</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline-item:last-child .timeline-line {
+        display: none;
+    }
+    .timeline-dot {
+        border: 3px solid #fff;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}

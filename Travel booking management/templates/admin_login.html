@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-background">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card auth-glass-card border-top border-danger border-4 rounded-4">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-3 text-danger display-4"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h2 class="text-center fw-bold text-danger mb-1">Admin Portal</h2>
+                        <p class="text-center text-muted mb-4 small">Secure Login for Administrators</p>
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Admin Email Address</label>
+                                <input type="email" name="email" class="form-control form-control-lg bg-light border-0" required placeholder="Enter admin email">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted d-flex justify-content-between">
+                                    Password
+                                    <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none fw-bold">Forgot?</a>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="password" class="form-control form-control-lg bg-light border-0" required placeholder="Enter password">
+                                    <button class="btn btn-light border-0" type="button" onclick="togglePassword('password', this)">
+                                        <i class="bi bi-eye text-danger"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted d-block small text-uppercase fw-bold">Security Verification</label>
+                                <div class="bg-dark text-white p-2 rounded mb-2 text-center fw-bold fs-4" style="letter-spacing: 5px; font-family: 'Courier New', Courier, monospace; user-select: none; background: linear-gradient(45deg, #1a1a1a, #333);">
+                                    {{ captcha_text }}
+                                </div>
+                                <input type="text" name="captcha" class="form-control form-control-lg bg-light border-0" required placeholder="Enter characters above">
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 rounded fw-bold">Login to Dashboard</button>
+                        </form>
+                        <div class="text-center mt-4">
+                            <p class="text-muted small">Need an admin account? <a href="{{ url_for('admin_signup') }}" class="text-decoration-none fw-bold text-danger">Register here</a></p>
+                            <hr>
+                            <p class="text-muted small">Not an admin? <a href="{{ url_for('login') }}" class="text-decoration-none fw-bold">User Login</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

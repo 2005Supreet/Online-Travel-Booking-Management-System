@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f8f9fa; }
+        .container { max-width: 600px; margin: 20px auto; background: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
+        .header { background: #0d6efd; color: #ffffff; padding: 30px; text-align: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+        .ticket-info { padding: 30px; }
+        .bus-name { color: #0d6efd; font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+        .bus-type { color: #6c757d; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; }
+        .route-details { display: table; width: 100%; margin-bottom: 25px; border-bottom: 1px dashed #dee2e6; padding-bottom: 25px; }
+        .route-point { display: table-cell; width: 45%; }
+        .route-arrow { display: table-cell; width: 10%; text-align: center; vertical-align: middle; font-size: 24px; color: #6c757d; }
+        .point-label { color: #6c757d; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+        .point-name { font-size: 18px; font-weight: 700; }
+        .point-time { font-size: 14px; color: #0d6efd; font-weight: 600; }
+        .details-grid { display: table; width: 100%; margin-bottom: 30px; }
+        .detail-item { display: table-cell; width: 33.33%; padding-right: 10px; }
+        .detail-label { color: #6c757d; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+        .detail-value { font-size: 16px; font-weight: 700; }
+        .seats { color: #dc3545; }
+        .price { color: #198754; }
+        .footer { background: #f1f3f5; padding: 20px; text-align: center; font-size: 14px; color: #6c757d; }
+        .btn { display: inline-block; padding: 12px 25px; background: #0d6efd; color: #ffffff; text-decoration: none; border-radius: 50px; font-weight: 600; margin-top: 20px; }
+        .qr-section { text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee; }
+        .txn-id { font-family: monospace; font-size: 14px; color: #495057; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Booking Confirmed!</h1>
+        </div>
+        <div class="ticket-info">
+            <div class="bus-name">{{ booking.route.bus.name }}</div>
+            <div class="bus-type">{{ booking.route.bus.type }}</div>
+
+            <div class="route-details">
+                <div class="route-point">
+                    <div class="point-label">Departure</div>
+                    <div class="point-name">{{ booking.boarding_point if booking.boarding_point else booking.route.source }}</div>
+                    <div class="point-time">{{ booking.route.time }}</div>
+                </div>
+                <div class="route-arrow">→</div>
+                <div class="route-point" style="text-align: right;">
+                    <div class="point-label">Arrival</div>
+                    <div class="point-name">{{ booking.dropping_point if booking.dropping_point else booking.route.destination }}</div>
+                    <div class="point-time">{{ booking.route.destination_time if booking.route.destination_time else 'N/A' }}</div>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-item">
+                    <div class="detail-label">Passenger</div>
+                    <div class="detail-value">{{ booking.user.username }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Seats</div>
+                    <div class="detail-value seats">{{ booking.seats }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Fare</div>
+                    <div class="detail-value price">₹{{ booking.total_price }}</div>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <div class="point-label">Date of Journey</div>
+                <div class="detail-value" style="margin-bottom: 15px;">{{ booking.route.date }}</div>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={{ booking.transaction_id }}" alt="QR Code">
+                <div class="txn-id">Transaction ID: {{ booking.transaction_id }}</div>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="{{ url_for('my_bookings', _external=True) }}" class="btn">View My Bookings</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>Thank you for choosing DBS Express!<br>Please show this email or your ticket at the time of boarding.</p>
+            <p style="font-size: 11px;">© 2026 DBS Express. This is an automated email, please do not reply.</p>
+        </div>
+    </div>
+</body>
+</html>

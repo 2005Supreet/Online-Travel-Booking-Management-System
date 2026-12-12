@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-background">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card auth-glass-card border-0 shadow-lg slide-up">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <h2 class="fw-bold mb-2">Contact Us</h2>
+                            <p class="text-muted">Have questions? We'd love to hear from you.</p>
+                        </div>
+                        
+                        <form method="POST">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="name" class="form-control" placeholder="Enter your name" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control" placeholder="name@example.com" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Subject</label>
+                                <input type="text" name="subject" class="form-control" placeholder="What is this regarding?" required>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label class="form-label">Message</label>
+                                <textarea name="message" class="form-control" rows="5" placeholder="Write your message here..." required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100 py-2 fw-bold text-uppercase letter-spacing-1">
+                                <i class="bi bi-send me-2"></i> Send Message
+                            </button>
+                        </form>
+                        
+                        <div class="mt-5 pt-4 border-top border-secondary text-center">
+                            <div class="row g-4">
+                                <div class="col-6">
+                                    <i class="bi bi-geo-alt-fill text-primary mb-2 d-block fs-4"></i>
+                                    <small class="d-block text-white">Main Office, Gokak</small>
+                                </div>
+                                <div class="col-6">
+                                    <i class="bi bi-telephone-fill text-primary mb-2 d-block fs-4"></i>
+                                    <small class="d-block text-white">+91 63625 39325</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-background">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card auth-glass-card rounded-4">
+                    <div class="card-body p-5">
+                        <h2 class="text-center fw-bold text-primary mb-1">User Login</h2>
+                        <p class="text-center text-muted mb-4 small">Login to book tickets and manage your trips</p>
+                        <form method="POST" onsubmit="return validateCaptcha()">
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Email Address</label>
+                                <input type="email" name="email" class="form-control form-control-lg bg-light border-0" required placeholder="Enter your email">
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label text-muted d-flex justify-content-between">
+                                    Password
+                                    <a href="{{ url_for('forgot_password') }}" class="small text-decoration-none fw-bold">Forgot?</a>
+                                </label>
+                                <div class="input-group">
+                                    <input type="password" name="password" id="password" class="form-control form-control-lg bg-light border-0" required placeholder="Enter password">
+                                    <button class="btn btn-light border-0" type="button" onclick="togglePassword('password', this)">
+                                        <i class="bi bi-eye text-primary"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Alphanumeric CAPTCHA -->
+                            <div class="mb-4 p-3 bg-white bg-opacity-10 rounded border border-white border-opacity-10">
+                                <label class="form-label d-block small text-uppercase fw-bold letter-spacing-1">Security Verification</label>
+                                <div class="d-flex align-items-center gap-3 mb-2">
+                                    <div id="captchaDisplay" class="bg-dark text-white px-3 py-2 rounded fw-bold fs-4 border border-primary border-opacity-50" style="letter-spacing: 5px; font-family: 'Courier New', Courier, monospace; user-select: none;">
+                                        XXXXXX
+                                    </div>
+                                    <button type="button" class="btn btn-outline-light btn-sm rounded-circle" onclick="generateCaptcha()" title="Refresh CAPTCHA">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                </div>
+                                <input type="text" id="captchaInput" class="form-control bg-light border-0" placeholder="Enter characters above" required>
+                                <div id="captchaError" class="text-danger small mt-1" style="display: none;">Incorrect CAPTCHA. Please try again.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 rounded fw-bold py-3">Log In</button>
+                        </form>
+                        <div class="text-center mt-4">
+                            <p class="text-muted">Don't have an account? <a href="{{ url_for('signup') }}" class="text-decoration-none fw-bold">Sign up</a></p>
+                            <div class="admin-entry">
+                                <hr>
+                                <p class="text-muted small">Are you an Administrator? <a href="{{ url_for('admin_login') }}" class="text-decoration-none fw-bold text-danger">Admin Login</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    let currentCaptcha = "";
+
+    function generateCaptcha() {
+        const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        let captcha = "";
+        for (let i = 0; i < 6; i++) {
+            captcha += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        currentCaptcha = captcha;
+        document.getElementById('captchaDisplay').innerText = captcha;
+    }
+
+    function validateCaptcha() {
+        const input = document.getElementById('captchaInput').value;
+        if (input !== currentCaptcha) {
+            document.getElementById('captchaError').style.display = 'block';
+            generateCaptcha();
+            document.getElementById('captchaInput').value = "";
+            return false;
+        }
+        return true;
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', generateCaptcha);
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+[{
+  "_id": {
+    "$oid": "69edb7a31216eb4c34c1160a"
+  },
+  "name": "MAHALXMI TRAVELERS",
+  "vehicle_number": "KA 49 M 4884",
+  "type": "Non-AC Sleeper",
+  "total_seats": 40
+},
+{
+  "_id": {
+    "$oid": "69edc5291216eb4c34c1160c"
+  },
+  "name": "MAHALAXMI TRAVELERS",
+  "vehicle_number": "KA 22 D 4884",
+  "type": "Non-AC Sleeper",
+  "total_seats": 52
+},
+{
+  "_id": {
+    "$oid": "69edd5f9cba6c0aad0628111"
+  },
+  "name": "mahalaxmi travelers",
+  "vehicle_number": "KA 49 4020",
+  "type": "Non-AC Seater",
+  "total_seats": 52
+},
+{
+  "_id": {
+    "$oid": "69ee3863c90e4d48ee992d65"
+  },
+  "name": "MAHALXMI TRAVELERS",
+  "vehicle_number": "KA 49 AA 4884",
+  "type": "AC Sleeper",
+  "total_seats": 40
+}]

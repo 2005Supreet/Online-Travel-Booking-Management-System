@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-primary py-4 mb-5 text-white" style="background: linear-gradient(135deg, #003399 0%, #002266 100%);">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h2 class="fw-bold mb-1">DBS Logistics Services</h2>
+                <p class="lead opacity-75 mb-0">Book and track your parcels across India with India's largest logistics network.</p>
+            </div>
+            <div class="col-md-5">
+                <form action="{{ url_for('track_parcel') }}" method="GET" class="bg-white p-2 rounded-pill shadow-sm">
+                    <div class="input-group">
+                        <input type="text" name="tracking_id" class="form-control border-0 rounded-pill px-3" placeholder="Enter Tracking ID (e.g. DBS12345678)" required>
+                        <button class="btn btn-warning rounded-pill px-4 fw-bold" type="submit">TRACK</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg mb-4" style="border-radius: 15px;">
+                <div class="card-header bg-warning text-dark fw-bold border-0 p-3" style="border-radius: 15px 15px 0 0;">
+                    <i class="bi bi-box-seam me-2"></i> NEW PARCEL BOOKING
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('parcels') }}" method="POST">
+                        <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">Sender Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Sender Name</label>
+                            <input type="text" name="sender_name" class="form-control" value="{{ current_user.username }}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Sender Phone</label>
+                            <input type="tel" name="sender_phone" class="form-control" placeholder="Phone number" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Select Available Route</label>
+                            <select name="route_id" id="route_select" class="form-select" required>
+                                <option value="" disabled selected>-- Select an Active Bus Route --</option>
+                                {% for r in routes %}
+                                    <option value="{{ r.id }}" data-source="{{ r.source }}" data-destination="{{ r.destination }}">
+                                        {{ r.source }} to {{ r.destination }} ({{ r.bus.name }} - {{ r.date }} {{ r.time }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Pickup Address (Source)</label>
+                            <input type="text" name="pickup_address" id="pickup_address" class="form-control" placeholder="Select a route above" readonly required>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">Receiver Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Receiver Name</label>
+                            <input type="text" name="receiver_name" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Receiver Phone</label>
+                            <input type="tel" name="receiver_phone" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Delivery Address (Destination)</label>
+                            <input type="text" name="delivery_address" id="delivery_address" class="form-control" placeholder="Select a route above" readonly required>
+                        </div>
+
+                        <h6 class="fw-bold text-primary mb-3 border-bottom pb-2">Parcel Info</h6>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-uppercase fw-bold text-muted">Weight (kg)</label>
+                                <input type="text" name="parcel_weight" class="form-control" placeholder="e.g. 5" required>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label small text-uppercase fw-bold text-muted">Service</label>
+                                <select name="service_type" class="form-select">
+                                    <option value="Standard">Standard</option>
+                                    <option value="Express">Express</option>
+                                    <option value="Priority">Priority</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label small text-uppercase fw-bold text-muted">Description</label>
+                            <input type="text" name="parcel_description" class="form-control" placeholder="e.g. Clothes, Electronics">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold" style="background: #003399;">BOOK NOW</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg" style="border-radius: 15px;">
+                <div class="card-header bg-white p-4 border-0">
+                    <h4 class="fw-bold mb-0 text-primary">My Consignments</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="ps-4">LR No / Date</th>
+                                    <th>Receiver</th>
+                                    <th>Route</th>
+                                    <th>Price & Payment</th>
+                                    <th>Status</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for parcel in parcels %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <a href="{{ url_for('track_parcel', tracking_id=parcel.tracking_id) }}" class="fw-bold text-primary text-decoration-none d-block">{{ parcel.tracking_id }}</a>
+                                        <small class="text-muted">{{ parcel.created_at.strftime('%d %b, %Y') }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold small">{{ parcel.receiver_name }}</div>
+                                        <div class="text-muted smaller" style="font-size: 0.75rem;">{{ parcel.receiver_phone }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="small"><span class="text-primary fw-bold">FROM:</span> {{ parcel.pickup_address }}</div>
+                                        <div class="small"><span class="text-warning fw-bold">TO:</span> {{ parcel.delivery_address }}</div>
+                                        {% if parcel.route %}
+                                            <div class="smaller text-muted mt-1" style="font-size: 0.75rem;"><i class="bi bi-calendar3 me-1"></i>{{ parcel.route.date }} | {{ parcel.route.time }}</div>
+                                            <div class="smaller text-muted" style="font-size: 0.75rem;"><i class="bi bi-truck me-1"></i>{{ parcel.route.bus.name }}</div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">₹{{ "%.2f"|format(parcel.total_price) }}</div>
+                                        {% if parcel.payment_status == 'Paid' %}
+                                            <span class="badge bg-success-soft text-success smaller"><i class="bi bi-check-circle-fill me-1"></i>PAID</span>
+                                        {% else %}
+                                            <span class="badge bg-danger-soft text-danger smaller"><i class="bi bi-exclamation-circle-fill me-1"></i>UNPAID</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if parcel.status == 'Pending' %}
+                                            <span class="badge rounded-pill bg-warning text-dark">PENDING</span>
+                                        {% elif parcel.status == 'In Transit' %}
+                                            <span class="badge rounded-pill bg-info text-white">IN TRANSIT</span>
+                                        {% elif parcel.status == 'Delivered' %}
+                                            <span class="badge rounded-pill bg-success text-white">DELIVERED</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill bg-secondary text-white">{{ parcel.status|upper }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="{{ url_for('track_parcel', tracking_id=parcel.tracking_id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
+                                        {% if parcel.payment_status == 'Pending' and parcel.status != 'Cancelled' %}
+                                        <a href="{{ url_for('parcel_payment', parcel_id=parcel.id) }}" class="btn btn-sm btn-success rounded-pill px-3 ms-1">Pay</a>
+                                        {% endif %}
+                                        {% if parcel.status == 'Pending' %}
+                                        <form action="{{ url_for('cancel_parcel', id=parcel.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-link text-danger p-0 ms-2" onclick="return confirm('Cancel this consignment?')"><i class="bi bi-x-circle"></i></button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i>
+                                        No consignments found in your history.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('route_select').addEventListener('change', function() {
+        var selectedOption = this.options[this.selectedIndex];
+        var source = selectedOption.getAttribute('data-source');
+        var destination = selectedOption.getAttribute('data-destination');
+        document.getElementById('pickup_address').value = source;
+        document.getElementById('delivery_address').value = destination;
+    });
+</script>
+{% endblock %}
+

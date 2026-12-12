@@ -1,0 +1,32 @@
+[{
+  "_id": {
+    "$oid": "69edb1dcc44cad4106e5a66e"
+  },
+  "username": "admin",
+  "password_hash": "scrypt:32768:8:1$84oz7VJ8BrYoqwWS$dac57296df5d01b1114bb01a2ac8719abeb11175f1f202c0fcb9a8d2647a262016468512bcbe9912a2e0d34df843708ba4a95f1c6ec1054662329a5866f1eac8",
+  "role": "admin"
+},
+{
+  "_id": {
+    "$oid": "69edb2005de5dca1f3d6e4d9"
+  },
+  "username": "Darshan",
+  "password_hash": "scrypt:32768:8:1$AUBfOslO9ku5odAZ$4e115241c0bb789da39cae8f14b7b60f53d6273972f79884d9dd723c757e575f18b2f10f5896950003a5bb5eb85da2c5818761a60cc8428a78ebe6a6037ff77e",
+  "role": "admin"
+},
+{
+  "_id": {
+    "$oid": "69edb2285de5dca1f3d6e4da"
+  },
+  "username": "Darshan127",
+  "password_hash": "scrypt:32768:8:1$DBxM4Rds1EulJQsK$6b89b2f5a76218374d8a030a501860aca6c7bb610e10600ec88c5980da1862274a626d65d080ef824ab3fed76148e508ec15d4006d8b596bd68750c1760715f5",
+  "role": "user"
+},
+{
+  "_id": {
+    "$oid": "69edd486cba6c0aad062810f"
+  },
+  "username": "sachin",
+  "password_hash": "scrypt:32768:8:1$BLUCec49E3W2CpWU$1d5ccc5cc034758241151e109c4b0f5ff766fd7a202199b0ff29d392ba8fbac8401a4101c7f7d252b7cf48515e29187c63bc0b2fe637b89643d30e762441d443",
+  "role": "user"
+}]

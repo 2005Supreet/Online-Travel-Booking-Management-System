@@ -1,0 +1,119 @@
+{% extends "admin/admin_base.html" %}
+
+{% block admin_content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm p-4">
+                <div class="text-center mb-4">
+                    <div class="display-4 text-primary mb-2"><i class="bi bi-qr-code-scan"></i></div>
+                    <h3 class="fw-bold">Ticket Scanner & Verifier</h3>
+                    <p class="text-muted">Enter the Ticket ID or Scan QR to verify passenger details</p>
+                </div>
+
+                <div class="row justify-content-center mb-5">
+                    <div class="col-md-8">
+                        <div class="input-group input-group-lg shadow-sm rounded-pill overflow-hidden">
+                            <span class="input-group-text bg-white border-end-0 ps-4"><i class="bi bi-search text-primary"></i></span>
+                            <input type="text" id="ticketIdInput" class="form-control border-start-0 py-3" placeholder="Enter Transaction ID (e.g. TXN...)" autofocus>
+                            <button class="btn btn-primary px-4 fw-bold" onclick="verifyTicket()">Verify</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result Display -->
+                <div id="resultContainer" style="display: none;">
+                    <div class="alert alert-success border-0 shadow-sm mb-4 d-flex align-items-center">
+                        <i class="bi bi-check-circle-fill fs-3 me-3"></i>
+                        <div>
+                            <h5 class="alert-heading mb-0 fw-bold">Ticket Verified!</h5>
+                            <small id="statusText">This ticket is confirmed and valid.</small>
+                        </div>
+                    </div>
+
+                    <div class="card bg-light border-0 p-4">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Passenger Name</label>
+                                    <h4 class="fw-bold mb-0" id="resName">-</h4>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Bus Name</label>
+                                    <h5 class="fw-bold mb-0 text-primary" id="resBus">-</h5>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Seat Number(s)</label>
+                                    <h4 class="fw-bold mb-0 text-danger" id="resSeats">-</h4>
+                                </div>
+                            </div>
+                            <div class="col-md-6 border-start ps-md-5">
+                                <div class="mb-4">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Travel Date & Time</label>
+                                    <h5 class="fw-bold mb-0" id="resDateTime">-</h5>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Route</label>
+                                    <div class="fw-bold" id="resRoute">-</div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="small text-muted text-uppercase fw-bold letter-spacing-1">Amount Paid</label>
+                                    <h4 class="fw-bold mb-0 text-success" id="resAmount">-</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Display -->
+                <div id="errorContainer" class="alert alert-danger border-0 shadow-sm" style="display: none;">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> <span id="errorMsg"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function verifyTicket() {
+        const ticketId = document.getElementById('ticketIdInput').value.trim();
+        const resultContainer = document.getElementById('resultContainer');
+        const errorContainer = document.getElementById('errorContainer');
+        
+        if (!ticketId) return;
+
+        // Hide containers
+        resultContainer.style.display = 'none';
+        errorContainer.style.display = 'none';
+
+        fetch(`/admin/api/verify-ticket/${ticketId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('resName').innerText = data.name;
+                    document.getElementById('resBus').innerText = data.bus;
+                    document.getElementById('resSeats').innerText = data.seats;
+                    document.getElementById('resDateTime').innerText = `${data.date} at ${data.time}`;
+                    document.getElementById('resRoute').innerText = `${data.from} to ${data.to}`;
+                    document.getElementById('resAmount').innerText = `₹${data.amount}`;
+                    document.getElementById('statusText').innerText = `Ticket status: ${data.status}`;
+                    
+                    resultContainer.style.display = 'block';
+                } else {
+                    document.getElementById('errorMsg').innerText = data.message;
+                    errorContainer.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('errorMsg').innerText = "An error occurred during verification.";
+                errorContainer.style.display = 'block';
+            });
+    }
+
+    // Support Enter key
+    document.getElementById('ticketIdInput').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') verifyTicket();
+    });
+</script>
+{% endblock %}

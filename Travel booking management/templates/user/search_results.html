@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold"><i class="bi bi-bus-front"></i> Available Buses</h3>
+        <div class="badge bg-primary px-3 py-2 fs-6 rounded-pill">
+            {{ source }} <i class="bi bi-arrow-right mx-2"></i> {{ destination }} | {{ date }}
+        </div>
+    </div>
+
+    {% if routes %}
+        {% for route in routes %}
+        <div class="card mb-3 border-0 shadow-sm hover-card">
+            <div class="card-body p-4">
+                <div class="row align-items-center text-center text-md-start">
+                    <div class="col-md-3 mb-3 mb-md-0">
+                        <h4 class="fw-bold mb-1 text-primary">{{ route.bus.name }}</h4>
+                        <span class="badge bg-secondary">{{ route.bus.type }}</span>
+                        <div class="mt-1"><small class="text-muted border px-2 py-1 rounded bg-light text-uppercase fw-bold">{{ route.bus.vehicle_number }}</small></div>
+                    </div>
+                    {% set boarding_name, boarding_price = route.get_boarding_details(source) %}
+                    <div class="col-md-2">
+                        <h5 class="fw-bold mb-0">{{ route.time }}</h5>
+                        <small class="text-muted">{{ boarding_name }}</small>
+                    </div>
+                    <div class="col-md-2 text-center text-muted">
+                        <small class="d-block mb-1"><i class="bi bi-clock"></i> {{ route.duration }}</small>
+                        <i class="bi bi-arrow-right fs-4 text-primary"></i>
+                        {% if route.sub_stations %}
+                        <div class="mt-1"><small style="font-size: 0.75rem;" class="text-muted" title="{{ route.sub_stations }}">Via: {{ route.sub_stations[:20] }}{% if route.sub_stations|length > 20 %}...{% endif %}</small></div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-2">
+                        <h5 class="fw-bold mb-0 text-success">{{ route.destination_time if route.destination_time else 'Arrival' }}</h5>
+                        <small class="text-muted">{{ route.destination }}</small>
+                    </div>
+                    <div class="col-md-3 text-md-end mt-3 mt-md-0 border-start">
+                        <h3 class="fw-bold text-danger mb-2">₹{{ boarding_price }}</h3>
+                        <a href="{{ url_for('book_seat', route_id=route.id) }}?boarding_point={{ boarding_name }}&destination={{ destination }}" class="btn btn-primary rounded-pill px-4 fw-bold">Select Seats</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <div class="display-1 text-muted mb-3"><i class="bi bi-emoji-frown"></i></div>
+            <h4 class="fw-bold text-muted">No buses found for this route.</h4>
+            <a href="{{ url_for('home') }}" class="btn btn-outline-primary mt-3 rounded-pill px-4">Try Another Search</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

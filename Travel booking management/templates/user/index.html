@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-background" style="margin: 0; padding: 60px 0; min-height: calc(100vh - 76px);">
+    <!-- Hero Content -->
+    <div class="container text-center text-white position-relative z-1 mb-5 pb-4">
+        <h1 class="display-3 fw-bold mb-3 slide-up text-white" style="text-shadow: 0 4px 10px rgba(0,0,0,0.5);">Journey Beyond Boundaries</h1>
+        <p class="lead mb-5 slide-up delay-1 text-white" style="text-shadow: 0 2px 4px rgba(0,0,0,0.5);">Book your bus tickets with ease and travel comfortably in our premium fleet.</p>
+        
+        <!-- Search Box -->
+        <div class="card auth-glass-card p-4 mx-auto search-box slide-up delay-2" style="max-width: 950px; border-radius: 16px;">
+            <form action="{{ url_for('search') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3 px-2 text-start position-relative">
+                    <label class="form-label fw-bold small text-uppercase">Leaving From</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0 text-white"><i class="bi bi-geo-alt-fill"></i></span>
+                        <input type="text" name="source" id="sourceInput" class="form-control custom-input rounded location-input" placeholder="e.g. Bangalore" autocomplete="off" required>
+                    </div>
+                    <div id="sourceSuggestions" class="suggestions-box shadow-lg"></div>
+                </div>
+                <div class="col-md-3 px-2 text-start position-relative">
+                    <label class="form-label fw-bold small text-uppercase">Going To</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0 text-white"><i class="bi bi-pin-map-fill"></i></span>
+                        <input type="text" name="destination" id="destinationInput" class="form-control custom-input rounded location-input" placeholder="e.g. Mumbai" autocomplete="off" required>
+                    </div>
+                    <div id="destinationSuggestions" class="suggestions-box shadow-lg"></div>
+                </div>
+                <div class="col-md-3 px-2 text-start">
+                    <label class="form-label fw-bold small text-uppercase">Depart On</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0 text-white"><i class="bi bi-calendar-event-fill"></i></span>
+                        <input type="date" name="date" class="form-control custom-input rounded" required>
+                    </div>
+                </div>
+                <div class="col-md-3 px-2">
+                    <button type="submit" class="btn btn-primary w-100 search-btn py-2 rounded pulse-hover fw-bold">SEARCH <i class="bi bi-arrow-right ms-1"></i></button>
+                </div>
+            </form>
+        <!-- Quick Track & Parcel Info -->
+        <div class="row justify-content-center mt-5 slide-up delay-3">
+            <div class="col-md-8">
+                <div class="card auth-glass-card p-3" style="border-radius: 50px; background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);">
+                    <form action="{{ url_for('track_parcel') }}" method="GET" class="row g-2 align-items-center">
+                        <div class="col-md-3 text-start ps-4 d-none d-md-block">
+                            <span class="fw-bold text-white small text-uppercase"><i class="bi bi-box-seam me-2"></i> Track Parcel</span>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" name="tracking_id" class="form-control custom-input rounded-pill border-0 px-4" placeholder="Enter Tracking ID (e.g. DBS12345678)" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-warning w-100 rounded-pill fw-bold">TRACK NOW</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="container slide-up delay-2">
+        <div class="text-center mb-5 text-white">
+            <h2 class="fw-bold display-6">Why Choose Our Premium Service?</h2>
+            <div style="width: 60px; height: 4px; background-color: var(--primary-color); margin: 15px auto;"></div>
+            <p class="lead" style="color: rgba(255, 255, 255, 0.8);">Experience the best and most luxurious bus booking services</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon-wrapper display-5" style="color: #ffc107;">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Parcel Service</h4>
+                    <p class="text-muted mb-0">Safe and fast delivery of your goods across 500+ locations with real-time tracking.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon-wrapper display-5">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Secure Booking</h4>
+                    <p class="text-muted mb-0">Your transactions and personal information are 100% secure with our encrypted system.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon-wrapper display-5">
+                        <i class="bi bi-ticket-perforated-fill"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Instant Tickets</h4>
+                    <p class="text-muted mb-0">Get your e-tickets instantly on your mobile device right after a fast checkout process.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card text-center p-4 h-100">
+                    <div class="feature-icon-wrapper display-5">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">24/7 Support</h4>
+                    <p class="text-muted mb-0">Our dedicated customer support team is available round the clock to assist you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const today = new Date().toISOString().split('T')[0];
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+        dateInputs.forEach(input => {
+            input.setAttribute('min', today);
+            if (!input.value) input.value = today;
+        });
+
+        // Autocomplete Logic
+        let locations = [];
+        fetch('/api/locations')
+            .then(res => res.json())
+            .then(data => {
+                locations = data;
+            });
+
+        function setupAutocomplete(inputId, suggestionsId) {
+            const input = document.getElementById(inputId);
+            const suggestionsBox = document.getElementById(suggestionsId);
+
+            input.addEventListener('input', function() {
+                const val = this.value.toLowerCase();
+                suggestionsBox.innerHTML = '';
+                if (!val) {
+                    suggestionsBox.style.display = 'none';
+                    return;
+                }
+
+                const filtered = locations.filter(loc => loc.toLowerCase().includes(val)).slice(0, 8);
+                if (filtered.length > 0) {
+                    filtered.forEach(loc => {
+                        const div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        div.innerHTML = `<i class="bi bi-geo-alt me-2 text-primary"></i>${loc}`;
+                        div.addEventListener('click', function() {
+                            input.value = loc;
+                            suggestionsBox.innerHTML = '';
+                            suggestionsBox.style.display = 'none';
+                        });
+                        suggestionsBox.appendChild(div);
+                    });
+                    suggestionsBox.style.display = 'block';
+                } else {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+
+            // Close suggestions on outside click
+            document.addEventListener('click', function(e) {
+                if (e.target !== input && e.target !== suggestionsBox) {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+        }
+
+        setupAutocomplete('sourceInput', 'sourceSuggestions');
+        setupAutocomplete('destinationInput', 'destinationSuggestions');
+    });
+</script>
+{% endblock %}

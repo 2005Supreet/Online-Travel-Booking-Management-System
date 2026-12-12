@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 glass-card">
+                <div class="card-body p-5">
+                    <h2 class="text-center fw-bold text-primary mb-4"><i class="bi bi-box-seam-fill me-2"></i>Parcel Payment</h2>
+
+                    <div class="bg-light p-3 rounded-3 mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Tracking ID</span>
+                            <span class="fw-bold">{{ parcel.tracking_id }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Service Type</span>
+                            <span class="fw-bold">{{ parcel.service_type }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Weight</span>
+                            <span class="fw-bold">{{ parcel.parcel_weight }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 border-top pt-2 mt-2">
+                            <span class="text-muted">Pickup</span>
+                            <span class="small fw-bold text-end">{{ parcel.pickup_address[:40] }}...</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Delivery</span>
+                            <span class="small fw-bold text-end">{{ parcel.delivery_address[:40] }}...</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-5 border-top pt-2 mt-2">
+                            <span class="text-muted">Total Amount Payable</span>
+                            <span class="fw-bold text-danger">₹{{ "%.2f"|format(parcel.total_price) }}</span>
+                        </div>
+                    </div>
+
+                    <!-- UPI QR Code Payment -->
+                    <form id="paymentForm" action="{{ url_for('parcel_checkout', parcel_id=parcel.id) }}" method="POST">
+                        <h5 class="fw-bold mb-3">Select Payment Method</h5>
+                        <ul class="nav nav-pills mb-4 nav-fill" id="pills-tab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="pills-upi-tab" data-bs-toggle="pill"
+                                    data-bs-target="#pills-upi" type="button" role="tab">
+                                    <i class="bi bi-qr-code-scan me-2"></i>UPI / QR Payment
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content border rounded bg-light p-3 mb-4" id="pills-tabContent">
+                            <div class="tab-pane fade show active" id="pills-upi" role="tabpanel">
+                                <div class="text-center mb-3">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa={{ settings.upi_id }}%26pn=DBSLogistics%26am={{ parcel.total_price }}%26cu=INR"
+                                        alt="UPI QR Code" class="img-fluid rounded shadow-sm mb-3">
+                                    <p class="text-muted small mt-2">Scan with any UPI app</p>
+                                </div>
+                                <div class="d-flex justify-content-center gap-3 mb-3 d-md-none">
+                                    <a href="upi://pay?pa={{ settings.upi_id }}&pn=DBSLogistics&am={{ parcel.total_price }}&cu=INR"
+                                        class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-google me-1"></i>GPay</a>
+                                    <a href="upi://pay?pa={{ settings.upi_id }}&pn=DBSLogistics&am={{ parcel.total_price }}&cu=INR"
+                                        class="btn btn-outline-primary btn-sm rounded-pill">PhonePe</a>
+                                    <a href="upi://pay?pa={{ settings.upi_id }}&pn=DBSLogistics&am={{ parcel.total_price }}&cu=INR"
+                                        class="btn btn-outline-primary btn-sm rounded-pill">Paytm</a>
+                                </div>
+                                <div class="text-center fw-bold text-muted mb-2">OR</div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small fw-bold">Enter UPI ID</label>
+                                    <input type="text" class="form-control form-control-lg border-0 shadow-sm" placeholder="username@upi">
+                                </div>
+                                <div class="alert alert-warning py-2 mb-0">
+                                    <small><i class="bi bi-info-circle me-1"></i>Once payment is completed, click the button below to confirm your booking.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="payment_status" id="payment_status" value="Confirmed">
+                        <input type="hidden" name="payment_method" id="payment_method" value="UPI">
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="button" class="btn btn-success btn-lg rounded-pill fw-bold"
+                                onclick="simulatePayment('Confirmed')">
+                                <i class="bi bi-shield-lock-fill me-2"></i>Pay Securely (₹{{ "%.2f"|format(parcel.total_price) }})
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Loader Overlay -->
+                    <div id="paymentLoader"
+                        class="position-fixed top-0 start-0 w-100 h-100 d-none flex-column justify-content-center align-items-center bg-white bg-opacity-75"
+                        style="z-index: 9999;">
+                        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <h4 class="mt-3 fw-bold text-primary">Verifying Payment...</h4>
+                        <p class="text-muted small">Please do not close this window.</p>
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('parcels') }}"
+                            class="text-muted text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to My Parcels</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function simulatePayment(status) {
+        document.getElementById('payment_method').value = 'UPI';
+        document.getElementById('payment_status').value = status;
+        document.getElementById('paymentLoader').classList.remove('d-none');
+        document.getElementById('paymentLoader').classList.add('d-flex');
+        setTimeout(() => {
+            document.getElementById('paymentForm').submit();
+        }, 2000);
+    }
+</script>
+
+{% endblock %}
